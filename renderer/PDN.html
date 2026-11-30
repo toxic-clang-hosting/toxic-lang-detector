@@ -410,7 +410,7 @@ async function finishStudy() {
         console.warn('URL exceeds 2000 characters. Offloading minimal chatlog to GitHub backend...');
         
         try {
-            await fetch('/api/save-logs', {
+            const response = await fetch('/api/save-logs', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -419,8 +419,20 @@ async function finishStudy() {
                     chatlog: compressedLogs
                 })
             });
+
+            // Confirm the backend reported a successful save
+            const result = await response.json();
+
+            if (!response.ok || result?.ok !== true) {
+                throw new Error(
+                    result?.details || result?.error ||
+                    `External save failed (HTTP ${response.status})`
+                );
+            }
         } catch (err) {
             console.error('Error offloading logs to backend:', err);
+            alert('We could not save your responses. Please keep this page open.');
+            return;
         }
 
         // Redirect to Qualtrics without passing chat_logs in query string
@@ -430,6 +442,7 @@ async function finishStudy() {
     // 5. Redirect user to Qualtrics
     window.top.location.href = finalUrl;
 }
+    
 </script>
 </body>
 </html>
