@@ -109,7 +109,6 @@ async function callGoogle({ model, apiKey, system, user }) {
     systemInstruction: system,
     generationConfig: {
       responseMimeType: 'application/json',
-      temperature: 0,
     },
   });
 
