@@ -81,6 +81,87 @@
         .btn-primary { background: var(--primary); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 600; cursor: pointer; }
         .btn-primary:disabled { background: #cbd5e1; cursor: not-allowed; }
         .btn-secondary { background: transparent; color: var(--text-sub); border: 1px solid var(--secondary); padding: 10px; border-radius: 8px; cursor: pointer; }
+            /* Pop-up A styling */
+        #interventionModal .modal-card {
+            box-sizing: border-box;
+            width: calc(100% - 24px);
+            max-width: 420px;
+            padding: 26px;
+            border: 1px solid #e5e7eb;
+            border-radius: 18px;
+            box-shadow: 0 2px 3px rgba(0, 0, 0, 0.34);
+            text-align: left;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        #interventionModal h3 {
+            margin: 0 0 19px;
+            color: #000;
+            font-size: 22px;
+            font-weight: 700;
+            line-height: 25px;
+            letter-spacing: -0.48px;
+        }
+
+        #interventionModal .modal-message {
+            margin: 0 0 16px;
+            color: #6b7280;
+            font-size: 17px;
+            line-height: 20px;
+        }
+
+        #interventionModal .timer-box {
+            box-sizing: border-box;
+            height: 75px;
+            margin-bottom: 22px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+        }
+
+        #frictionTimer {
+            color: #1d4ed8;
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 29px;
+        }
+
+        #interventionModal .actions button {
+            box-sizing: border-box;
+            width: 100%;
+            font-family: inherit;
+            font-size: 16px;
+            line-height: 20px;
+            border-radius: 9px;
+        }
+
+        #interventionModal .btn-primary {
+            height: 45px;
+            padding: 12px;
+            background: #15803d;
+            color: #fff;
+            border: none;
+            font-weight: 700;
+        }
+
+        #interventionModal .btn-secondary {
+            height: 42px;
+            padding: 10px;
+            background: #fff;
+            color: #6b7280;
+            border: 1px solid #e5e7eb;
+            font-weight: 400;
+        }
+
+        #interventionModal .btn-secondary:disabled {
+            background: #f3f4f6;
+            color: #9ca3af;
+            cursor: not-allowed;
+        }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/lz-string/1.5.0/lz-string.min.js"></script>
 </head>
@@ -127,17 +208,31 @@
 
         <div class="modal-overlay" id="interventionModal">
             <div class="modal-card">
-                <h3 style="margin-top:0">Want to review this before sending?</h3>
-                <p style="font-size: 0.8rem; color: var(--text-sub); margin-bottom: 15px;">We’re asking people to review replies with potentially harmful or offensive language.</p>
+                <h3>Want to review this before sending?</h3>
+
+                <p class="modal-message">
+                    We’re asking people to review replies with potentially harmful or offensive language.
+                </p>
+
                 <div class="timer-box">
-                    <span id="frictionTimer" style="color: #e11d48; font-weight: bold; font-size: 1.5rem;">5s</span>
+                    <span id="frictionTimer">5s</span>
                 </div>
+
                 <div class="actions">
-                    <button class="btn-primary" id="sendAnywayBtn" onclick="sendOriginal()" disabled>Send Original Anyway</button>
-                    <button class="btn-secondary" onclick="cancelSend()">Edit / Cancel</button>
+                    <button class="btn-primary" onclick="cancelSend()">
+                        Edit / Cancel
+                    </button>
+
+                    <button class="btn-secondary"
+                            id="sendAnywayBtn"
+                            onclick="sendOriginal()"
+                            disabled>
+                        Send Original Anyway
+                    </button>
                 </div>
             </div>
         </div>
+        
     </div>
 </div>
 
