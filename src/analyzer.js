@@ -43,14 +43,38 @@ function normalizeDecision(result) {
     if (!Array.isArray(layer3.recommended_report_categories)) {
       throw new Error('Missing report categories from model');
     }
-    if (typeof layer3.replacement_suggestion !== 'string' || !layer3.replacement_suggestion.trim()) {
-      const original = String(result.message ?? '');
-      const fallback = "let's keep playing";
-      layer3.replacement_suggestion = original === original.toUpperCase() && /[A-Z]/.test(original)
-        ? fallback.toUpperCase()
-        : fallback;
+        const original = String(result.message ?? '');
+    const rawSuggestion = layer3.replacement_suggestion;
+    const missingSuggestion =
+      typeof rawSuggestion !== 'string' || !rawSuggestion.trim();
+
+    let replacement = missingSuggestion
+      ? "let's keep playing"
+      : rawSuggestion;
+
+    if (missingSuggestion) {
       layer3.suggestion_fallback = true;
+    } else {
+      delete layer3.suggestion_fallback;
     }
+
+    // Keep the model's original response available in the API result.
+    layer3.replacement_suggestion_raw =
+      typeof rawSuggestion === 'string' ? rawSuggestion : null;
+
+    const beforeCaseMatching = replacement;
+    const hasCasedLetters =
+      original.toLowerCase() !== original.toUpperCase();
+
+    if (hasCasedLetters && original === original.toLowerCase()) {
+      replacement = replacement.toLowerCase();
+    } else if (hasCasedLetters && original === original.toUpperCase()) {
+      replacement = replacement.toUpperCase();
+    }
+
+    layer3.replacement_suggestion = replacement;
+    layer3.suggestion_case_adjusted =
+      replacement !== beforeCaseMatching;
   }
   return result;
 }
