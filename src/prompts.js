@@ -1,4 +1,4 @@
-// ── System prompts for the 3-layer antisocial language detector(Madison edited 12.10.2026)──────────────
+// ── System prompts for the 3-layer antisocial language detector(Madison edited 12.10.2026)──
 
 const DECISION_POLICY = `Judge what the speaker does to the recipient, not the grammatical subject or the presence of "you". "I think you're trash" attacks another player; "I'm trash" is self-directed. "You made me feel bad" can express a complaint without insulting anyone.
 Ground harm in an explicit hostile phrase or in supplied conversation evidence. Do not infer sarcasm, humiliation, profanity, malicious intent, or a personal attack from neutral words alone. If the same short text has a plausible ordinary meaning and no context resolves it, do not use KEEP. "You're new though" can be a factual observation; "looks like you are fighting against the enemies" describes normal gameplay; "yo mama" alone has no explicit insult. These are not clear abuse without further context.
