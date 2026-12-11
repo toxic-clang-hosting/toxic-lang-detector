@@ -1,56 +1,21 @@
-// ── 3-layer antisocial language analysis pipeline ───────────────────────────
-
-const { callLLM } = require('./llm-client');
-const {
-  LAYER1_SYSTEM,
-  LAYER2_SYSTEM,
-  LAYER3_SYSTEM,
-  COMBINED_SYSTEM,
-  buildLayer1Prompt,
-  buildLayer2Prompt,
-  buildLayer3Prompt,
-  buildCombinedPrompt,
-} = require('./prompts');
-
-const FAST_MODE = process.env.FAST_MODE === 'true';
-
-function normalizeDecision(result) {
-  const { layer1, layer2, layer3 } = result;
-  if (typeof layer1?.harm_candidate !== 'boolean' || !layer3 || typeof layer3 !== 'object') {
-    throw new Error('Incomplete model analysis');
-  }
-  if (!layer1.harm_candidate) {
-    result.layer2 = {
-      target_analysis: 'No harmful expression detected.',
-      override: 'CLEAR_ALL',
-      rule_applied: 'B',
-      adjusted_categories: [],
-      policy_reason: 'Layer 1 found no harm candidate.',
-      adjusted_confidence: 0,
-    };
-  } else if (!['KEEP', 'DOWNGRADE', 'CLEAR_ALL'].includes(layer2?.override)) {
-    throw new Error('Invalid policy override from model');
-  }
-
-  const intervene = layer1.harm_candidate && result.layer2.override === 'KEEP';
   layer3.verdict = intervene ? 'HARMFUL' : 'SAFE';
   layer3.action = intervene ? 'RECOMMEND' : 'NO_ACTION';
   if (!intervene) {
     layer3.recommended_report_categories = [];
     layer3.replacement_suggestion = null;
     delete layer3.suggestion_fallback;
+    delete layer3.replacement_suggestion_raw;
+    delete layer3.suggestion_case_adjusted;
+    delete layer3.suggestion_case_style;
   } else {
     if (!Array.isArray(layer3.recommended_report_categories)) {
       throw new Error('Missing report categories from model');
     }
-        const original = String(result.message ?? '');
-    const rawSuggestion = layer3.replacement_suggestion;
-    const missingSuggestion =
-      typeof rawSuggestion !== 'string' || !rawSuggestion.trim();
 
-    let replacement = missingSuggestion
-      ? "let's keep playing"
-      : rawSuggestion;
+    const original = String(result.message ?? '');
+    const rawSuggestion = layer3.replacement_suggestion;
+    const missingSuggestion = typeof rawSuggestion !== 'string' || !rawSuggestion.trim();
+    const replacement = missingSuggestion ? "let's keep playing" : rawSuggestion;
 
     if (missingSuggestion) {
       layer3.suggestion_fallback = true;
@@ -58,23 +23,12 @@ function normalizeDecision(result) {
       delete layer3.suggestion_fallback;
     }
 
-    // Keep the model's original response available in the API result.
-    layer3.replacement_suggestion_raw =
-      typeof rawSuggestion === 'string' ? rawSuggestion : null;
-
-    const beforeCaseMatching = replacement;
-    const hasCasedLetters =
-      original.toLowerCase() !== original.toUpperCase();
-
-    if (hasCasedLetters && original === original.toLowerCase()) {
-      replacement = replacement.toLowerCase();
-    } else if (hasCasedLetters && original === original.toUpperCase()) {
-      replacement = replacement.toUpperCase();
-    }
-
-    layer3.replacement_suggestion = replacement;
-    layer3.suggestion_case_adjusted =
-      replacement !== beforeCaseMatching;
+    // Keep the unmodified model response available in the API result.
+    layer3.replacement_suggestion_raw = typeof rawSuggestion === 'string' ? rawSuggestion : null;
+    const caseStyle = detectCaseStyle(original);
+    layer3.replacement_suggestion = matchCaseStyle(original, replacement, caseStyle);
+    layer3.suggestion_case_style = caseStyle;
+    layer3.suggestion_case_adjusted = layer3.replacement_suggestion !== replacement;
   }
   return result;
 }
@@ -127,7 +81,7 @@ async function analyzeOne(message, context, settings) {
 /**
  * Analyze an array of messages, with optional rate-limit delay between calls.
  * @param {Array<{message: string, context?: string}>} messages
- * @param {object} settings  - { provider, model, apiKey, delayMs? }
+ * @param {object} settings - { provider, model, apiKey, delayMs? }
  * @returns {Promise<Array>}
  */
 async function analyzeMessages(messages, settings) {
